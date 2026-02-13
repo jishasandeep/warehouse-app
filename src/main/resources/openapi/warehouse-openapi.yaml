@@ -66,14 +66,33 @@ paths:
           description: Warehouse unit archived
         '404':
           description: Warehouse unit not found
+    put:
+      summary: Replace a warehouse unit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Warehouse'
+      responses:
+        '201':
+          description: Warehouse unit replaced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
 
 components:
   schemas:
     Warehouse:
       type: object
+      required:
+        - id
       properties:
         id:
           type: string
+          minLength: 1
+          pattern: "^[A-Z0-9_-]+$"
           example: "456"
         location:
           type: string

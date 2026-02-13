@@ -17,7 +17,16 @@ public class LegacyStoreManagerGateway {
     writeToFile(store);
   }
 
+  public void deleteStoreOnLegacySystem(Store store) {
+    // just to emulate as this would send this to a legacy system, let's write a temp file with the operation
+    writeToFile(store, "DELETED");
+  }
+
   private void writeToFile(Store store) {
+    writeToFile(store, "created");
+  }
+
+  private void writeToFile(Store store, String operation) {
     try {
       // Step 1: Create a temporary file
       Path tempFile;
@@ -28,7 +37,7 @@ public class LegacyStoreManagerGateway {
 
       // Step 2: Write data to the temporary file
       String content =
-          "Store created. [ name ="
+          "Store " + operation + ". [ name ="
               + store.name
               + " ] [ items on stock ="
               + store.quantityProductsInStock

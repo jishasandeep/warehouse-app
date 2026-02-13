@@ -2,7 +2,12 @@ package com.fulfilment.application.monolith.products;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import io.quarkus.panache.common.Sort;
+import com.fulfilment.application.monolith.products.exception.InvalidProductException;
+import com.fulfilment.application.monolith.products.exception.ProductNotFoundException;
+import io.quarkus.cache.CacheInvalidate;
+import io.quarkus.cache.CacheInvalidateAll;
+import io.quarkus.cache.CacheKey;
+import io.quarkus.cache.CacheResult;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -31,43 +36,61 @@ public class ProductResource {
   private static final Logger LOGGER = Logger.getLogger(ProductResource.class.getName());
 
   @GET
+  @CacheResult(cacheName = "product-list")
   public List<Product> get() {
-    return productRepository.listAll(Sort.by("name"));
+    return productRepository.getAllSorted();
   }
 
   @GET
   @Path("{id}")
+  @CacheResult(cacheName = "product-by-id")
   public Product getSingle(Long id) {
     Product entity = productRepository.findById(id);
     if (entity == null) {
-      throw new WebApplicationException("Product with id of " + id + " does not exist.", 404);
+        throw new ProductNotFoundException(id);
     }
     return entity;
   }
 
   @POST
   @Transactional
+  @CacheInvalidateAll(cacheName = "product-list")
   public Response create(Product product) {
     if (product.id != null) {
-      throw new WebApplicationException("Id was invalidly set on request.", 422);
+        throw new InvalidProductException(
+                "Id must not be provided for new product"
+        );
     }
 
-    productRepository.persist(product);
+    if (product.name == null || product.name.trim().isEmpty()) {
+      throw new InvalidProductException("Product name must be provided");
+    }
+
+    Product existing = productRepository.findByName(product.name);
+    if (existing != null) {
+      return Response.ok(existing).status(200).build();
+    }
+
+    productRepository.create(product);
     return Response.ok(product).status(201).build();
   }
 
   @PUT
   @Path("{id}")
   @Transactional
-  public Product update(Long id, Product product) {
+  @CacheInvalidateAll(cacheName = "product-list")
+  @CacheInvalidate(cacheName = "product-by-id")
+  public Product update(@CacheKey Long id, Product product) {
     if (product.name == null) {
-      throw new WebApplicationException("Product Name was not set on request.", 422);
+        throw new InvalidProductException(
+                "Product name must be provided"
+        );
     }
 
     Product entity = productRepository.findById(id);
 
     if (entity == null) {
-      throw new WebApplicationException("Product with id of " + id + " does not exist.", 404);
+        throw new ProductNotFoundException(id);
     }
 
     entity.name = product.name;
@@ -75,7 +98,7 @@ public class ProductResource {
     entity.price = product.price;
     entity.stock = product.stock;
 
-    productRepository.persist(entity);
+    productRepository.update(entity);
 
     return entity;
   }
@@ -83,38 +106,15 @@ public class ProductResource {
   @DELETE
   @Path("{id}")
   @Transactional
-  public Response delete(Long id) {
+  @CacheInvalidateAll(cacheName = "product-list")
+  @CacheInvalidate(cacheName = "product-by-id")
+  public Response delete(@CacheKey Long id) {
     Product entity = productRepository.findById(id);
     if (entity == null) {
-      throw new WebApplicationException("Product with id of " + id + " does not exist.", 404);
+        throw new ProductNotFoundException(id);
     }
     productRepository.delete(entity);
     return Response.status(204).build();
   }
 
-  @Provider
-  public static class ErrorMapper implements ExceptionMapper<Exception> {
-
-    @Inject ObjectMapper objectMapper;
-
-    @Override
-    public Response toResponse(Exception exception) {
-      LOGGER.error("Failed to handle request", exception);
-
-      int code = 500;
-      if (exception instanceof WebApplicationException) {
-        code = ((WebApplicationException) exception).getResponse().getStatus();
-      }
-
-      ObjectNode exceptionJson = objectMapper.createObjectNode();
-      exceptionJson.put("exceptionType", exception.getClass().getName());
-      exceptionJson.put("code", code);
-
-      if (exception.getMessage() != null) {
-        exceptionJson.put("error", exception.getMessage());
-      }
-
-      return Response.status(code).entity(exceptionJson).build();
-    }
-  }
 }

@@ -29,14 +29,31 @@
 
         //Initialize page with default data which is blank in this example
         $scope.products = [];
+        $scope.stores = [];
+        $scope.warehouses = [];
 
         $scope.form = {
           id: -1,
           name: ""
         };
 
+        $scope.storeForm = {
+          id: -1,
+          name: "",
+          quantityProductsInStock: 0
+        };
+
+        $scope.warehouseForm = {
+          id: "",
+          location: "",
+          capacity: 0,
+          stock: 0
+        };
+
         //Now load the data from server
         _refreshPageData();
+        _refreshStoreData();
+        _refreshWarehouseData();
 
         //HTTP POST/PUT methods for add/edit products
         $scope.update = function () {
@@ -79,6 +96,91 @@
           $scope.form.id = product.id;
         };
 
+        $scope.updateStore = function () {
+          var method = "";
+          var url = "";
+          var data = {};
+
+          if ($scope.storeForm.id == -1) {
+            method = "POST";
+            url = '/stores';
+            data.name = $scope.storeForm.name;
+            data.quantityProductsInStock = $scope.storeForm.quantityProductsInStock;
+          } else {
+            method = "PUT";
+            url = '/stores/' + $scope.storeForm.id;
+            data.name = $scope.storeForm.name;
+            data.quantityProductsInStock = $scope.storeForm.quantityProductsInStock;
+          }
+
+          $http({
+            method: method,
+            url: url,
+            data: angular.toJson(data),
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          }).then(_successStore, _error);
+        };
+
+        $scope.removeStore = function (store) {
+          $http({
+            method: 'DELETE',
+            url: '/stores/' + store.id
+          }).then(_successStore, _error);
+        };
+
+        $scope.editStore = function (store) {
+          $scope.storeForm.id = store.id;
+          $scope.storeForm.name = store.name;
+          $scope.storeForm.quantityProductsInStock = store.quantityProductsInStock;
+        };
+
+        $scope.updateWarehouse = function () {
+          var method = "POST";
+          var url = '/warehouse';
+          var data = {
+            id: $scope.warehouseForm.id,
+            location: $scope.warehouseForm.location,
+            capacity: $scope.warehouseForm.capacity,
+            stock: $scope.warehouseForm.stock
+          };
+
+          $http({
+            method: method,
+            url: url,
+            data: angular.toJson(data),
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          }).then(_successWarehouse, _error);
+        };
+
+        $scope.replaceWarehouse = function (warehouse) {
+          var data = {
+            id: warehouse.businessUnitCode,
+            location: warehouse.location,
+            capacity: warehouse.capacity,
+            stock: warehouse.stock
+          };
+
+          $http({
+            method: 'PUT',
+            url: '/warehouse/' + warehouse.businessUnitCode,
+            data: angular.toJson(data),
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          }).then(_successWarehouse, _error);
+        };
+
+        $scope.archiveWarehouse = function (warehouse) {
+          $http({
+            method: 'DELETE',
+            url: '/warehouse/' + warehouse.businessUnitCode
+          }).then(_successWarehouse, _error);
+        };
+
           /* Private Methods */
         //HTTP GET- get all products collection
         function _refreshPageData() {
@@ -92,9 +194,41 @@
           });
         }
 
+        function _refreshStoreData() {
+          $http({
+            method: 'GET',
+            url: '/stores'
+          }).then(function successCallback(response) {
+            $scope.stores = response.data;
+          }, function errorCallback(response) {
+            console.log(response.statusText);
+          });
+        }
+
+        function _refreshWarehouseData() {
+          $http({
+            method: 'GET',
+            url: '/warehouse'
+          }).then(function successCallback(response) {
+            $scope.warehouses = response.data;
+          }, function errorCallback(response) {
+            console.log(response.statusText);
+          });
+        }
+
         function _success(response) {
           _refreshPageData();
           _clearForm()
+        }
+
+        function _successStore(response) {
+          _refreshStoreData();
+          _clearStoreForm();
+        }
+
+        function _successWarehouse(response) {
+          _refreshWarehouseData();
+          _clearWarehouseForm();
         }
 
         function _error(response) {
@@ -105,6 +239,19 @@
         function _clearForm() {
           $scope.form.name = "";
           $scope.form.id = -1;
+        }
+
+        function _clearStoreForm() {
+          $scope.storeForm.id = -1;
+          $scope.storeForm.name = "";
+          $scope.storeForm.quantityProductsInStock = 0;
+        }
+
+        function _clearWarehouseForm() {
+          $scope.warehouseForm.id = "";
+          $scope.warehouseForm.location = "";
+          $scope.warehouseForm.capacity = 0;
+          $scope.warehouseForm.stock = 0;
         }
       });
     </script>
@@ -133,6 +280,58 @@
         <div class="col-2">{{ product.name }}</div>
         <div class="col-8"><a ng-click="edit( product )" class="btn">Edit</a> <a ng-click="remove( product )" class="btn">Remove</a>
         </div>
+    </div>
+
+    <hr/>
+
+    <h3>Add/Edit a Store</h3>
+    <form ng-submit="updateStore()">
+      <div class="row">
+        <div class="col-6"><input type="text" placeholder="Name" ng-model="storeForm.name" size="60"/></div>
+        <div class="col-6"><input type="number" placeholder="Items in Stock" ng-model="storeForm.quantityProductsInStock"/></div>
+      </div>
+      <input type="submit" value="Save"/>
+    </form>
+
+    <h3>Store List</h3>
+    <div class="row">
+      <div class="col-3">Name</div>
+      <div class="col-3">Stock</div>
+    </div>
+    <div class="row" ng-repeat="store in stores">
+      <div class="col-3">{{ store.name }}</div>
+      <div class="col-3">{{ store.quantityProductsInStock }}</div>
+      <div class="col-6"><a ng-click="editStore( store )" class="btn">Edit</a> <a ng-click="removeStore( store )" class="btn">Remove</a>
+      </div>
+    </div>
+
+    <hr/>
+
+    <h3>Add a Warehouse</h3>
+    <form ng-submit="updateWarehouse()">
+      <div class="row">
+        <div class="col-4"><input type="text" placeholder="Business Unit Code" ng-model="warehouseForm.id" size="30"/></div>
+        <div class="col-4"><input type="text" placeholder="Location" ng-model="warehouseForm.location" size="30"/></div>
+        <div class="col-2"><input type="number" placeholder="Capacity" ng-model="warehouseForm.capacity"/></div>
+        <div class="col-2"><input type="number" placeholder="Stock" ng-model="warehouseForm.stock"/></div>
+      </div>
+      <input type="submit" value="Create"/>
+    </form>
+
+    <h3>Warehouse List</h3>
+    <div class="row">
+      <div class="col-2">Code</div>
+      <div class="col-3">Location</div>
+      <div class="col-2">Capacity</div>
+      <div class="col-2">Stock</div>
+    </div>
+    <div class="row" ng-repeat="warehouse in warehouses">
+      <div class="col-2">{{ warehouse.businessUnitCode || warehouse.id }}</div>
+      <div class="col-3">{{ warehouse.location }}</div>
+      <div class="col-2">{{ warehouse.capacity }}</div>
+      <div class="col-2">{{ warehouse.stock }}</div>
+      <div class="col-3"><a ng-click="replaceWarehouse( warehouse )" class="btn">Replace</a> <a ng-click="archiveWarehouse( warehouse )" class="btn">Archive</a>
+      </div>
     </div>
 
     <p>Behind the scenes, we have:
