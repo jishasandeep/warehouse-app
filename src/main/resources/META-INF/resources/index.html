@@ -50,6 +50,13 @@
           stock: 0
         };
 
+        $scope.replaceWarehouseForm = {
+          id: "",
+          location: "",
+          capacity: 0,
+          stock: 0
+        };
+
         //Now load the data from server
         _refreshPageData();
         _refreshStoreData();
@@ -156,17 +163,24 @@
           }).then(_successWarehouse, _error);
         };
 
-        $scope.replaceWarehouse = function (warehouse) {
+        $scope.selectWarehouseForReplace = function (warehouse) {
+          $scope.replaceWarehouseForm.id = warehouse.id;
+          $scope.replaceWarehouseForm.location = warehouse.location;
+          $scope.replaceWarehouseForm.capacity = warehouse.capacity;
+          $scope.replaceWarehouseForm.stock = warehouse.stock;
+        };
+
+        $scope.performReplaceWarehouse = function () {
           var data = {
-            id: warehouse.businessUnitCode,
-            location: warehouse.location,
-            capacity: warehouse.capacity,
-            stock: warehouse.stock
+            id: $scope.replaceWarehouseForm.id,
+            location: $scope.replaceWarehouseForm.location,
+            capacity: $scope.replaceWarehouseForm.capacity,
+            stock: $scope.replaceWarehouseForm.stock
           };
 
           $http({
             method: 'PUT',
-            url: '/warehouse/' + warehouse.businessUnitCode,
+            url: '/warehouse/' + $scope.replaceWarehouseForm.id,
             data: angular.toJson(data),
             headers: {
               'Content-Type': 'application/json'
@@ -177,7 +191,7 @@
         $scope.archiveWarehouse = function (warehouse) {
           $http({
             method: 'DELETE',
-            url: '/warehouse/' + warehouse.businessUnitCode
+            url: '/warehouse/' + warehouse.id
           }).then(_successWarehouse, _error);
         };
 
@@ -229,10 +243,13 @@
         function _successWarehouse(response) {
           _refreshWarehouseData();
           _clearWarehouseForm();
+          _clearReplaceWarehouseForm();
         }
 
         function _error(response) {
-          alert(response.data.message || response.statusText);
+          var errorMsg = response.data?.message || response.data?.detail || JSON.stringify(response.data) || response.statusText;
+          alert("Error: " + errorMsg);
+          console.error("Full response:", response);
         }
 
         //Clear the form
@@ -252,6 +269,13 @@
           $scope.warehouseForm.location = "";
           $scope.warehouseForm.capacity = 0;
           $scope.warehouseForm.stock = 0;
+        }
+
+        function _clearReplaceWarehouseForm() {
+          $scope.replaceWarehouseForm.id = "";
+          $scope.replaceWarehouseForm.location = "";
+          $scope.replaceWarehouseForm.capacity = 0;
+          $scope.replaceWarehouseForm.stock = 0;
         }
       });
     </script>
@@ -318,6 +342,17 @@
       <input type="submit" value="Create"/>
     </form>
 
+    <h3>Replace a Warehouse</h3>
+    <form ng-submit="performReplaceWarehouse()">
+      <div class="row">
+        <div class="col-4"><input type="text" placeholder="Business Unit Code" ng-model="replaceWarehouseForm.id" size="30" readonly/></div>
+        <div class="col-4"><input type="text" placeholder="Location" ng-model="replaceWarehouseForm.location" size="30"/></div>
+        <div class="col-2"><input type="number" placeholder="Capacity" ng-model="replaceWarehouseForm.capacity"/></div>
+        <div class="col-2"><input type="number" placeholder="Stock" ng-model="replaceWarehouseForm.stock"/></div>
+      </div>
+      <input type="submit" value="Replace" ng-disabled="!replaceWarehouseForm.id"/>
+    </form>
+
     <h3>Warehouse List</h3>
     <div class="row">
       <div class="col-2">Code</div>
@@ -326,11 +361,11 @@
       <div class="col-2">Stock</div>
     </div>
     <div class="row" ng-repeat="warehouse in warehouses">
-      <div class="col-2">{{ warehouse.businessUnitCode || warehouse.id }}</div>
+      <div class="col-2">{{ warehouse.id }}</div>
       <div class="col-3">{{ warehouse.location }}</div>
       <div class="col-2">{{ warehouse.capacity }}</div>
       <div class="col-2">{{ warehouse.stock }}</div>
-      <div class="col-3"><a ng-click="replaceWarehouse( warehouse )" class="btn">Replace</a> <a ng-click="archiveWarehouse( warehouse )" class="btn">Archive</a>
+      <div class="col-3"><a ng-click="selectWarehouseForReplace( warehouse )" class="btn">Replace</a> <a ng-click="archiveWarehouse( warehouse )" class="btn">Archive</a>
       </div>
     </div>
 

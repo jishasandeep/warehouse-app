@@ -30,7 +30,7 @@ public class StoreRepository implements StoreStore, PanacheRepository<Store> {
 
   @Override
   public void delete(Store store) {
-    delete(store);
+    PanacheRepository.super.delete(store);
   }
 
   @Override
