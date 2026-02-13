@@ -15,6 +15,7 @@ This is based on https://github.com/quarkusio/quarkus-quickstarts
 - Idempotent create for products and warehouses.
 - In-memory caching for product, store, and warehouse read endpoints with cache eviction on writes.
 - Extended UI to manage products, stores, and warehouses from the browser.
+- Store-product-warehouse fulfillment associations with business constraints, REST endpoints, and UI management.
 - Unit, integration, and end-to-end tests for warehouse flows plus REST tests for products and stores.
 - GitHub Actions CI pipeline that runs `mvn verify` and builds a Docker image.
 

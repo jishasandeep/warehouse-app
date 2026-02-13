@@ -31,6 +31,7 @@
         $scope.products = [];
         $scope.stores = [];
         $scope.warehouses = [];
+        $scope.fulfillments = [];
 
         $scope.form = {
           id: -1,
@@ -57,10 +58,17 @@
           stock: 0
         };
 
+        $scope.fulfillmentForm = {
+          storeId: null,
+          productId: null,
+          warehouseBusinessUnitCode: ""
+        };
+
         //Now load the data from server
         _refreshPageData();
         _refreshStoreData();
         _refreshWarehouseData();
+        _refreshFulfillmentData();
 
         //HTTP POST/PUT methods for add/edit products
         $scope.update = function () {
@@ -195,6 +203,30 @@
           }).then(_successWarehouse, _error);
         };
 
+        $scope.addFulfillment = function () {
+          var data = {
+            storeId: $scope.fulfillmentForm.storeId,
+            productId: $scope.fulfillmentForm.productId,
+            warehouseBusinessUnitCode: $scope.fulfillmentForm.warehouseBusinessUnitCode
+          };
+
+          $http({
+            method: 'POST',
+            url: '/fulfillments',
+            data: angular.toJson(data),
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          }).then(_successFulfillment, _error);
+        };
+
+        $scope.removeFulfillment = function (fulfillment) {
+          $http({
+            method: 'DELETE',
+            url: '/fulfillments/' + fulfillment.id
+          }).then(_successFulfillment, _error);
+        };
+
           /* Private Methods */
         //HTTP GET- get all products collection
         function _refreshPageData() {
@@ -230,6 +262,17 @@
           });
         }
 
+        function _refreshFulfillmentData() {
+          $http({
+            method: 'GET',
+            url: '/fulfillments'
+          }).then(function successCallback(response) {
+            $scope.fulfillments = response.data;
+          }, function errorCallback(response) {
+            console.log(response.statusText);
+          });
+        }
+
         function _success(response) {
           _refreshPageData();
           _clearForm()
@@ -244,6 +287,11 @@
           _refreshWarehouseData();
           _clearWarehouseForm();
           _clearReplaceWarehouseForm();
+        }
+
+        function _successFulfillment(response) {
+          _refreshFulfillmentData();
+          _clearFulfillmentForm();
         }
 
         function _error(response) {
@@ -276,6 +324,12 @@
           $scope.replaceWarehouseForm.location = "";
           $scope.replaceWarehouseForm.capacity = 0;
           $scope.replaceWarehouseForm.stock = 0;
+        }
+
+        function _clearFulfillmentForm() {
+          $scope.fulfillmentForm.storeId = null;
+          $scope.fulfillmentForm.productId = null;
+          $scope.fulfillmentForm.warehouseBusinessUnitCode = "";
         }
       });
     </script>
@@ -368,6 +422,56 @@
       <div class="col-3"><a ng-click="selectWarehouseForReplace( warehouse )" class="btn">Replace</a> <a ng-click="archiveWarehouse( warehouse )" class="btn">Archive</a>
       </div>
     </div>
+
+    <hr/>
+
+    <h3>Manage Store-Product-Warehouse Fulfillments</h3>
+    <p>Associate warehouses as fulfillment units for products in stores. Constraints: 
+      <strong>Max 2 warehouses per product per store</strong>, 
+      <strong>Max 3 warehouses per store</strong>, 
+      <strong>Max 5 products per warehouse</strong>.
+    </p>
+
+    <h4>Add Fulfillment Association</h4>
+    <form ng-submit="addFulfillment()">
+      <div class="row">
+        <div class="col-4">
+          <select ng-model="fulfillmentForm.storeId" required style="width: 100%; padding: 12px;">
+            <option value="">Select Store</option>
+            <option ng-repeat="store in stores" value="{{store.id}}">{{store.name}} (ID: {{store.id}})</option>
+          </select>
+        </div>
+        <div class="col-4">
+          <select ng-model="fulfillmentForm.productId" required style="width: 100%; padding: 12px;">
+            <option value="">Select Product</option>
+            <option ng-repeat="product in products" value="{{product.id}}">{{product.name}} (ID: {{product.id}})</option>
+          </select>
+        </div>
+        <div class="col-4">
+          <select ng-model="fulfillmentForm.warehouseBusinessUnitCode" required style="width: 100%; padding: 12px;">
+            <option value="">Select Warehouse</option>
+            <option ng-repeat="warehouse in warehouses" value="{{warehouse.id}}">{{warehouse.id}} ({{warehouse.location}})</option>
+          </select>
+        </div>
+      </div>
+      <input type="submit" value="Add Association"/>
+    </form>
+
+    <h4>Current Associations</h4>
+    <div class="row">
+      <div class="col-2">Store ID</div>
+      <div class="col-2">Product ID</div>
+      <div class="col-3">Warehouse Code</div>
+      <div class="col-2">Actions</div>
+    </div>
+    <div class="row" ng-repeat="fulfillment in fulfillments">
+      <div class="col-2">{{ fulfillment.storeId }}</div>
+      <div class="col-2">{{ fulfillment.productId }}</div>
+      <div class="col-3">{{ fulfillment.warehouseBusinessUnitCode }}</div>
+      <div class="col-2"><a ng-click="removeFulfillment( fulfillment )" class="btn">Remove</a></div>
+    </div>
+
+    <hr/>
 
     <p>Behind the scenes, we have:
         <ul>
