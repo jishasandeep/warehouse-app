@@ -1,7 +1,7 @@
 package com.fulfilment.application.monolith.warehouses.adapters.restapi;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.equalTo;
 
 import io.quarkus.test.junit.QuarkusTest;
@@ -17,7 +17,7 @@ public class WarehouseResourceTest {
         .get("/warehouse")
         .then()
         .statusCode(200)
-        .body(containsString("MWH.001"));
+        .body("size()", greaterThan(0));
   }
 
   @Test

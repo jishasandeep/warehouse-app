@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.not;
 
 import io.quarkus.test.junit.QuarkusIntegrationTest;
 import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 
 @QuarkusIntegrationTest

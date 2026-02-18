@@ -5,7 +5,7 @@ import com.fulfilment.application.monolith.associations.domain.exceptions.MaxPro
 import com.fulfilment.application.monolith.associations.domain.exceptions.MaxWarehousesPerProductPerStoreException;
 import com.fulfilment.application.monolith.associations.domain.exceptions.MaxWarehousesPerStoreException;
 import com.fulfilment.application.monolith.associations.domain.models.StoreFulfillment;
-import com.fulfilment.application.monolith.associations.domain.ports.StoreFulfillmentRepository;
+import com.fulfilment.application.monolith.associations.domain.ports.StoreFulfillmentStore;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
@@ -22,7 +22,7 @@ public class StoreFulfillmentService {
     private static final int MAX_PRODUCTS_PER_WAREHOUSE = 5;
     
     @Inject
-    StoreFulfillmentRepository repository;
+    StoreFulfillmentStore repository;
     
     /**
      * Add a fulfillment association with constraint validation.

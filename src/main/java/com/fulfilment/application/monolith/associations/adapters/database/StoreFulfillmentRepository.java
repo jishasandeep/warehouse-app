@@ -1,7 +1,7 @@
 package com.fulfilment.application.monolith.associations.adapters.database;
 
 import com.fulfilment.application.monolith.associations.domain.models.StoreFulfillment;
-import com.fulfilment.application.monolith.associations.domain.ports.StoreFulfillmentRepository;
+import com.fulfilment.application.monolith.associations.domain.ports.StoreFulfillmentStore;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.inject.Inject;
@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @ApplicationScoped
-public class StoreFulfillmentRepositoryImpl implements StoreFulfillmentRepository {
+public class StoreFulfillmentRepository implements StoreFulfillmentStore {
     
     @Inject
     EntityManager em;

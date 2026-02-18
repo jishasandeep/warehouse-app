@@ -3,7 +3,7 @@ package com.fulfilment.application.monolith.associations.domain.ports;
 import com.fulfilment.application.monolith.associations.domain.models.StoreFulfillment;
 import java.util.List;
 
-public interface StoreFulfillmentRepository {
+public interface StoreFulfillmentStore {
     StoreFulfillment save(StoreFulfillment fulfillment);
     void delete(Long id);
     List<StoreFulfillment> findAll();

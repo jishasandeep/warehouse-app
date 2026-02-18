@@ -9,6 +9,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
 
+import java.util.Objects;
+
 @ApplicationScoped
 public class ReplaceWarehouseUseCase implements ReplaceWarehouseOperation {
 
@@ -26,7 +28,7 @@ public class ReplaceWarehouseUseCase implements ReplaceWarehouseOperation {
         "Replacing warehouse unit code=%s",
         newWarehouse != null ? newWarehouse.businessUnitCode : null);
     // Validate that the business unit code exists
-    if (newWarehouse.businessUnitCode == null || newWarehouse.businessUnitCode.trim().isEmpty()) {
+    if (newWarehouse!= null && newWarehouse.businessUnitCode == null || Objects.requireNonNull(newWarehouse).businessUnitCode.trim().isEmpty()) {
       LOGGER.warn("Missing business unit code for warehouse replacement.");
       throw new InvalidWarehouseException("Business unit code is required and cannot be empty.");
     }

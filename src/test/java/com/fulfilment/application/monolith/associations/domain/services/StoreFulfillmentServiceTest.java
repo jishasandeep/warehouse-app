@@ -4,8 +4,7 @@ import com.fulfilment.application.monolith.associations.domain.exceptions.MaxPro
 import com.fulfilment.application.monolith.associations.domain.exceptions.MaxWarehousesPerProductPerStoreException;
 import com.fulfilment.application.monolith.associations.domain.exceptions.MaxWarehousesPerStoreException;
 import com.fulfilment.application.monolith.associations.domain.models.StoreFulfillment;
-import com.fulfilment.application.monolith.associations.domain.ports.StoreFulfillmentRepository;
-import org.junit.jupiter.api.BeforeEach;
+import com.fulfilment.application.monolith.associations.domain.ports.StoreFulfillmentStore;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,7 +25,7 @@ import static org.mockito.Mockito.*;
 class StoreFulfillmentServiceTest {
     
     @Mock
-    private StoreFulfillmentRepository repository;
+    private StoreFulfillmentStore repository;
     
     @InjectMocks
     private StoreFulfillmentService service;
