@@ -118,6 +118,37 @@ class WarehouseRepositoryTest {
 
   @Test
   @Transactional
+  void testUpdateArchivedWarehouse_doesNotUpdate() {
+    // Create an archived warehouse
+    Warehouse archivedWarehouse = new Warehouse();
+    archivedWarehouse.businessUnitCode = "MWH.TEST.ARCHIVED";
+    archivedWarehouse.location = "AMSTERDAM";
+    archivedWarehouse.capacity = 100;
+    archivedWarehouse.stock = 50;
+    archivedWarehouse.creationAt = ZonedDateTime.now();
+    archivedWarehouse.archivedAt = ZonedDateTime.now();
+    warehouseRepository.create(archivedWarehouse);
+
+    // Try to update the archived warehouse
+    Warehouse updateWarehouse = new Warehouse();
+    updateWarehouse.businessUnitCode = "MWH.TEST.ARCHIVED";
+    updateWarehouse.location = "ROTTERDAM";
+    updateWarehouse.capacity = 200;
+    updateWarehouse.stock = 75;
+
+    warehouseRepository.update(updateWarehouse);
+
+    // Verify it was NOT updated
+    Warehouse result = warehouseRepository.findByBusinessUnitCode("MWH.TEST.ARCHIVED");
+    assertNotNull(result);
+    assertEquals("AMSTERDAM", result.location);  // Should still be the original location
+    assertEquals(100, result.capacity);           // Should still be the original capacity
+    assertEquals(50, result.stock);               // Should still be the original stock
+    assertNotNull(result.archivedAt);
+  }
+
+  @Test
+  @Transactional
   void testRemoveExistingWarehouse() {
     warehouseRepository.create(testWarehouse);
 

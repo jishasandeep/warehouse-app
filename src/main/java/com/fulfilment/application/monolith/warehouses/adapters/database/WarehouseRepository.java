@@ -30,7 +30,9 @@ public class WarehouseRepository implements WarehouseStore, PanacheRepository<Db
 
   @Override
   public void update(Warehouse warehouse) {
-    DbWarehouse dbWarehouse = find("businessUnitCode", warehouse.businessUnitCode).firstResult();
+    DbWarehouse dbWarehouse = find("businessUnitCode = :bUnitCode and archivedAt is null",
+            Parameters.with("bUnitCode",warehouse.businessUnitCode))
+            .firstResult();
     if (dbWarehouse != null) {
       LOGGER.infof("Updating warehouse business unit code=%s", warehouse.businessUnitCode);
       dbWarehouse.businessUnitCode = warehouse.businessUnitCode;

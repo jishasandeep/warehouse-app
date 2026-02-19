@@ -7,6 +7,7 @@ import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
 import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStore;
 import com.fulfilment.application.monolith.warehouses.exception.InvalidWarehouseException;
 import com.fulfilment.application.monolith.warehouses.exception.WarehouseNotFoundException;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,25 @@ public class ReplaceWarehouseUseCaseTest {
 		replacement.businessUnitCode = "MWH.010";
 		replacement.capacity = 20;
 		replacement.stock = 9;
+
+		assertThrows(InvalidWarehouseException.class, () -> useCase.replace(replacement));
+	}
+
+	@Test
+	void replaceWarehouse_archived_throws() {
+		InMemoryWarehouseStore store = new InMemoryWarehouseStore();
+		Warehouse existing = new Warehouse();
+		existing.businessUnitCode = "MWH.030";
+		existing.stock = 10;
+		existing.archivedAt = ZonedDateTime.now();
+		store.items.add(existing);
+
+		ReplaceWarehouseUseCase useCase = new ReplaceWarehouseUseCase(store);
+
+		Warehouse replacement = new Warehouse();
+		replacement.businessUnitCode = "MWH.030";
+		replacement.capacity = 20;
+		replacement.stock = 10;
 
 		assertThrows(InvalidWarehouseException.class, () -> useCase.replace(replacement));
 	}

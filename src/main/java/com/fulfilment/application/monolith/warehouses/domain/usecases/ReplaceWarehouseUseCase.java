@@ -41,6 +41,15 @@ public class ReplaceWarehouseUseCase implements ReplaceWarehouseOperation {
       throw new WarehouseNotFoundException(newWarehouse.businessUnitCode);
     }
 
+    // Check if the warehouse is archived
+    if (existingWarehouse.archivedAt != null) {
+      LOGGER.warnf(
+          "Cannot replace archived warehouse, business unit code=%s",
+          newWarehouse.businessUnitCode);
+      throw new InvalidWarehouseException(
+          "Cannot replace an archived warehouse. Business unit code: " + newWarehouse.businessUnitCode);
+    }
+
     // Capacity Accommodation - Ensure the new warehouse's capacity can accommodate the stock
     // from the warehouse being replaced
     if (newWarehouse.capacity == null || newWarehouse.capacity <= 0) {
